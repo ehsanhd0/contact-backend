@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: contact_db
+    environment:
+      POSTGRES_USER: contact_user
+      POSTGRES_PASSWORD: contact_password
+      POSTGRES_DB: contact_db
+    ports:
+      - "5432:5432"     # so you can connect from host (e.g. DBeaver)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: contact_backend
+    depends_on:
+      - db
+    environment:
+      # IMPORTANT: host is `db`, not `localhost`
+      DATABASE_URL: postgresql://contact_user:contact_password@db:5432/contact_db
+    ports:
+      - "3001:3001"     # host:container
+    # optional: reload volume in dev if you want live code changes
+    # volumes:
+    #   - .:/app
+
+volumes:
+  postgres_data:
